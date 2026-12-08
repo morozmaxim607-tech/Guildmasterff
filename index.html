@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GuildMaster FF</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: #0b0315;
+  --card: rgba(30, 15, 60, 0.85);
+  --card-border: rgba(120, 80, 220, 0.25);
+  --purple: #a855f7;
+  --purple-light: #c084fc;
+  --pink: #ec4899;
+  --gold: #f59e0b;
+  --gold-light: #fbbf24;
+  --text: #f0e6ff;
+  --text-dim: #8b7cb3;
+  --text-muted: #5a4f7a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 0 14px 110px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.banner {
+  border-radius: 16px;
+  padding: 28px 20px 22px;
+  margin: 10px 0 16px;
+  background: linear-gradient(135deg, #2d0a5e 0%, #1a0540 50%, #0d0320 100%);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.banner::before {
+  content: '';
+  position: absolute;
+  top: -40%; right: -20%;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(168,85,247,0.15), transparent 70%);
+  border-radius: 50%;
+}
+.banner .logo-crown { font-size: 36px; margin-bottom: 6px; }
+.banner h1 {
+  font-size: 28px;
+  font-weight: 800;
+  font-style: italic;
+  background: linear-gradient(135deg, #fff, #d8b4fe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.2;
+}
+.banner h1 span {
+  display: block;
+  font-size: 32px;
+  background: linear-gradient(135deg, var(--purple-light), var(--pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.banner .tagline { color: var(--text-dim); font-size: 12px; margin-top: 8px; }
+
+.profile-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.profile-card .avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4c1d95, #7c3aed);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.profile-card .info { flex: 1; }
+.profile-card .info .name { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.profile-card .info .name .crown { font-size: 14px; }
+.profile-card .info .id { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.profile-card .info .guild { font-size: 12px; color: var(--purple-light); margin-top: 4px; }
+.profile-card .premium-btn {
+  background: linear-gradient(135deg, #6d28d9, #4c1d95);
+  border: 1px solid rgba(168,85,247,0.4);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.section-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.section-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+.grid-btn {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 14px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.1s, background 0.15s;
+  position: relative;
+  text-align: left;
+}
+.grid-btn:active { transform: scale(0.96); background: rgba(40,20,80,0.9); }
+.grid-btn .g-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: rgba(168,85,247,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.grid-btn .g-text .g-title { font-size: 13px; font-weight: 600; color: #fff; }
+.grid-btn .g-text .g-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+.grid-btn .g-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
+
+.crown-banner {
+  background: linear-gradient(90deg, #451a03, #78350f, #451a03);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(245,158,11,0.3);
+}
+.crown-banner .c-text { font-size: 13px; font-weight: 600; color: var(--gold-light); line-height: 1.4; }
+.crown-banner .c-btn {
+  background: linear-gradient(135deg, #92400e, #78350f);
+  border: 1px solid rgba(245,158,11,0.4);
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(11,3,21,0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 8px 12px 12px;
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid rgba(168,85,247,0.2);
+  z-index: 100;
+}
+.bb-btn {
+  text-align: center;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.bb-btn .bb-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  margin: 0 auto;
+  transition: background 0.15s;
+}
+.bb-btn.active .bb-icon { background: rgba(168,85,247,0.2); }
+.bb-btn .bb-text { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+.bb-btn.active .bb-text { color: var(--purple-light); }
+
+.toast {
+  position: fixed;
+  bottom: 70px; left: 50%;
+  transform: translateX(-50%);
+  background: rgba(120,80,220,0.9);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  display: none;
+  z-index: 999;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div class="logo-crown">👑</div>
+  <h1>GuildMaster <span>FF</span></h1>
+  <div class="tagline">Объединяй. Играй. Побеждай.</div第五章测试结论
+</div>
+
+<div class="profile-card">
+  <div class="avatar" id="pAvatar">🎮</div>
+  <div class="info">
+    <div class="name" id="pName">Загрузка... <span class="crown">👑</span></div>
+    <div class="id" id="pId">ID: загрузка</div>
+    <div class="guild" id="pGuild">Нет гильдии</div>
+  </div>
+  <div class="premium-btn" onclick="go('premium')">★ Premium <span>›</span></div>
+</div>
+
+<div class="section-grid">
+  <div class="grid-btn" onclick="go('guild')">
+    <div class="g-icon">🏰</div>
+    <div class="g-text"><div class="g-title">Моя гильдия</div><div class="g-sub">Управление</div></div>
+    <div class="g-arrow">›</div>
+  </div>
+  <div class="grid-btn" onclick="go('members')">
+    <div class="g-icon">👥</div>
+    <div class="g-text"><div class="g-title">Участники</div><div class="g-sub">Список и роли</div></div>
+    <div class="g-arrow">›</div>
+  </div>
+  <div class="grid-btn" onclick="go('wars')">
+    <div class="g-icon">⚔️</div>
+    <div class="g-text"><div class="g-title">КВ (Clan Wars)</div><div class="g-sub">Матчи и результаты</div></div>
+    <div class="g-arrow">›</div>
+  </div>
+  <div class="grid-btn" onclick="go('tournaments')">
+    <div class="g-icon">🏆</div>
+    <div class="g-text"><div class="g-title">Турниры</div><div class="g-sub">Участие и победы</div></div>
+    <div class="g-arrow">›</div>
+  </div>
+</div>
+
+<div class="crown-banner">
+  <div class="c-text">Твой путь к величию<br>начинается здесь!</div>
+  <div class="c-btn" onclick="go('guild_create')">Присоединяйся →</div>
+</div>
+
+<div class="section-grid three">
+  <div class="grid-btn" onclick="go('war_table')">
+    <div class="g-icon">📊</div>
+    <div class="g-text"><div class="g-title">Таблица КВ</div><div class="g-sub">Рейтинг гильдий</div></div>
+  </div>
+  <div class="grid-btn" onclick="go('search')">
+    <div class="g-icon">🔎</div>
+    <div class="g-text"><div class="g-title">Поиск гильдий</div><div class="g-sub">Найди свою</div></div>
+  </div>
+  <div class="grid-btn" onclick="go('rating')">
+    <div class="g-icon">🥇</div>
+    <div class="g-text"><div class="g-title">Рейтинг</div><div class="g-sub">Лучшие игроки</div></div>
+  </div>
+  <div class="grid-btn" onclick="go('profile')">
+    <div class="g-icon">👤</div>
+    <div class="g-text"><div class="g-title">Мой профиль</div><div class="g-sub">Твой аккаунт</div></div>
+  </div>
+  <div class="grid-btn" onclick="go('profile_setnick')">
+    <div class="g-icon">✏️</div>
+    <div class="g-text"><div class="g-title">Сменить ник</div><div class="g-sub">Обнови никнейм</div></div>
+  </div>
+  <div class="grid-btn" onclick="go('moderation')">
+    <div class="g-icon">🛡️</div>
+    <div class="g-text"><div class="g-title">Модерация</div><div class="g-sub">Контроль чатов</div></div>
+  </div>
+  <div class="grid-btn" onclick="go('rewards')">
+    <div class="g-icon">🎁</div>
+    <div class="g-text"><div class="g-title">Награды</div><div class="g-sub">Задания и бонусы</div></div>
+  </div>
+  <div class="grid-btn" onclick="go('premium')">
+    <div class="g-icon">💎</div>
+    <div class="g-text"><div class="g-title">Premium</div><div class="g-sub">Больше возможностей</div></div>
+  </div>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <div class="bb-btn active" data-action="start" onclick="go('start')">
+    <div class="bb-icon">🏠</div>
+    <div class="bb-text">Главная</div>
+  </div>
+  <div class="bb-btn" data-action="guild" onclick="go('guild')">
+    <div class="bb-icon">🏰</div>
+    <div class="bb-text">Гильдия</div>
+  </div>
+  <div class="bb-btn" data-action="wars" onclick="go('wars')">
+    <div class="bb-icon">⚔️</div>
+    <div class="bb-text">КВ</div>
+  </div>
+  <div class="bb-btn" data-action="tournaments" onclick="go('tournaments')">
+    <div class="bb-icon">🏆</div>
+    <div class="bb-text">Турниры</div>
+  </div>
+  <div class="bb-btn" data-action="settings" onclick="go('settings')">
+    <div class="bb-icon">⚙️</div>
+    <div class="bb-text">Настройки</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 1500);
+}
+
+function go(action) {
+  const d = { action: action };
+  try {
+    d.user_id = tg.initDataUnsafe.user.id;
+    d.username = tg.initDataUnsafe.user.username || '';
+    d.first_name = tg.initDataUnsafe.user.first_name || '';
+  } catch(e) {}
+  tg.sendData(JSON.stringify(d));
+  toast('→ ' + action);
+  setTimeout(() => { tg.close(); }, 400);
+}
+
+try {
+  const u = tg.initDataUnsafe.user;
+  let nm = u.first_name || '';
+  if (u.last_name) nm += ' ' + u.last_name;
+  document.getElementById('pName').innerHTML = (nm || 'Игрок') + ' <span class="crown">👑</span>';
+  document.getElementById('pId').textContent = 'ID: ' + u.id;
+} catch(e) {}
+
+// Подсветка активной кнопки bottom bar
+const params = new URLSearchParams(window.location.search);
+const act = params.get('act');
+if (act) {
+  document.querySelectorAll('.bb-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.action === act);
+  });
+}
+</script>
+</body>
+</html>
